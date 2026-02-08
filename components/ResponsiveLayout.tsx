@@ -34,13 +34,14 @@ export default function ResponsiveLayout({ children }: ResponsiveLayoutProps) {
     return <>{children}</>;
   }
 
-  // Check if current page is editor
+// Check if current page is editor (hide sidebar for full-screen editors)
   const isEditorPage = pathname?.includes('/editor/') || pathname?.includes('/create/canvas-editor') || pathname?.includes('/create/photo-editor');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      {/* Desktop Sidebar - Fixed on left, content pushes to right */}
-      <aside className="hidden lg:flex flex-col bg-white border-r border-gray-200 z-40 fixed left-0 top-0 bottom-0 w-60">
+      {/* Desktop Sidebar - Fixed on left, content pushes to right - HIDDEN on editor pages */}
+      {!isEditorPage && (
+        <aside className="hidden lg:flex flex-col bg-white border-r border-gray-200 z-40 fixed left-0 top-0 bottom-0 w-60">
         {/* Logo */}
         <div className="p-4 border-b border-gray-200">
           <Link href="/home" className="flex items-center space-x-3">
@@ -81,29 +82,32 @@ export default function ResponsiveLayout({ children }: ResponsiveLayoutProps) {
           </div>
         </div>
       </aside>
+      )}
 
       {/* Main Content - Has left margin on desktop */}
       <div className={isEditorPage ? '' : 'lg:ml-60'}>
-        {/* Mobile Header */}
-        <header className="lg:hidden fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md border-b border-gray-200 z-40">
-          <div className="px-4 py-3">
-            <div className="flex items-center justify-between">
-              <Link href="/home" className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-                  <span className="text-sm font-bold text-white font-['Pacifico']">FPM</span>
-                </div>
-                <span className="text-lg font-bold text-gray-900 font-['Pacifico']">FPM</span>
-              </Link>
+        {/* Mobile Header - Hidden for editor pages */}
+        {!isEditorPage && (
+          <header className="lg:hidden fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md border-b border-gray-200 z-40">
+            <div className="px-4 py-3">
+              <div className="flex items-center justify-between">
+                <Link href="/home" className="flex items-center space-x-2">
+                  <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                    <span className="text-sm font-bold text-white font-['Pacifico']">FPM</span>
+                  </div>
+                  <span className="text-lg font-bold text-gray-900 font-['Pacifico']">FPM</span>
+                </Link>
 
-              <button
-                onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors"
-              >
-                <i className="ri-menu-line text-xl text-gray-700"></i>
-              </button>
+                <button
+                  onClick={() => setShowMobileMenu(!showMobileMenu)}
+                  className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors"
+                >
+                  <i className="ri-menu-line text-xl text-gray-700"></i>
+                </button>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        )}
 
         {/* Mobile Menu Overlay */}
         {showMobileMenu && (
@@ -152,26 +156,28 @@ export default function ResponsiveLayout({ children }: ResponsiveLayoutProps) {
           {children}
         </main>
 
-        {/* Mobile Bottom Navigation */}
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 safe-area-bottom">
-          <div className="grid grid-cols-5 h-16">
-            {menuItems.slice(0, 5).map((item) => {
-              const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex flex-col items-center justify-center space-y-1 transition-colors ${isActive ? 'text-blue-500' : 'text-gray-500'}`}
-                >
-                  <div className="w-6 h-6 flex items-center justify-center">
-                    <i className={`text-xl ${isActive ? item.icon.replace('-line', '-fill') : item.icon}`}></i>
-                  </div>
-                  <span className="text-xs font-medium">{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
+        {/* Mobile Bottom Navigation - Hidden for editor pages */}
+        {!isEditorPage && (
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 safe-area-bottom">
+            <div className="grid grid-cols-5 h-16">
+              {menuItems.slice(0, 5).map((item) => {
+                const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex flex-col items-center justify-center space-y-1 transition-colors ${isActive ? 'text-blue-500' : 'text-gray-500'}`}
+                  >
+                    <div className="w-6 h-6 flex items-center justify-center">
+                      <i className={`text-xl ${isActive ? item.icon.replace('-line', '-fill') : item.icon}`}></i>
+                    </div>
+                    <span className="text-xs font-medium">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </div>
     </div>
   );
